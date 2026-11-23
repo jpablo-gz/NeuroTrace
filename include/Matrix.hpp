@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <iostream>
 #include <vector>
+#include "Vector.hpp"
 #include "NeuroTraceError.hpp"
 
 template <typename T>
@@ -71,6 +72,28 @@ public:
         }
 
         return output;
+    }
+
+    // multiplicacion con vector
+    Vector<T> operator*(const Vector<T>& vector) const {
+        // el vector debe tener el mismo número de columnas que la matriz
+        if (columns_ != vector.size()) {
+            throw DimensionError(
+                "(Matrix * Vector) Dimensiones incompatibles para la multiplicación."
+            );
+        }
+
+        Vector<T> result(rows_);
+
+        for (std::size_t row = 0; row < rows_; ++row) {
+            T sum = T(); // Inicializa la suma en cero
+            for (std::size_t column = 0; column < columns_; ++column) {
+                sum += (*this)(row, column) * vector[column];
+            }
+            result[row] = sum;
+        }
+
+        return result;
     }
 
     // Getters
