@@ -1,6 +1,7 @@
 #include <iostream>
-#include "../include/Matrix.hpp"
-#include "../include/DenseLayer.hpp"
+#include "Matrix.hpp"
+#include "DenseLayer.hpp"
+#include "NeuralNetwork.hpp"
 
 int main()
 {

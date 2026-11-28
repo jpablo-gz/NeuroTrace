@@ -29,4 +29,9 @@ public:
 // Convierte las puntuaciones de salida final en probabilidades.
 Vector<double> softmax(const Vector<double>& results);
 
+// Medicion de error de la red neuronal mediante entropia cruzada
+// probabilities: vector obtenido tras softmax
+// correct_index: indice del vector que representa la respuesta correcta
+double cross_entropy (const Vector<double>& probabilities, std::size_t correct_index);
+
 #endif // NEURALNETWORK_HPP

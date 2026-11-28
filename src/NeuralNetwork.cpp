@@ -1,4 +1,4 @@
-#include "../include/NeuralNetwork.hpp"
+#include "NeuralNetwork.hpp"
 #include <cmath>
 
 NeuralNetwork::NeuralNetwork(std::size_t input_size):
@@ -66,4 +66,32 @@ Vector<double> softmax(const Vector<double>& results){
     }
 
     return output;
+}
+
+double cross_entropy (const Vector<double>& probabilities, std::size_t correct_index){
+    // checamos que el indice si corresponda a un indice real del vector
+    if (correct_index >= probabilities.size()){
+        throw IndexError(
+            "(Cross-Entropy) Indice fuera del rango del vector de probabilidades."
+        );
+    }
+    
+    // probabilidad que corresponde al valor correcto
+    const double correct_p =probabilities[correct_index];
+
+    // valor es infinito o sale del rango de 0 a 1
+    if (!isfinite(correct_p) || correct_p < 0.0 || correct_p > 1.0){
+        throw InvalidInputError(
+            "(Cross-Entropy) La probabilidad debe ser finita, y estar entre 0 y 1."
+        );
+    }
+
+    // limite inferior cercano a 0, In(0) es infinito
+    constexpr double epsilon = 1e-15; // max loss = 34.54
+
+    // si la probabilidad es menor al limite inferior, usamos el limite inferior
+    const double safe_p = (correct_p < epsilon)? epsilon : correct_p;
+
+    // calculamos perdida -In(correct_index);
+    return -std::log(safe_p);
 }

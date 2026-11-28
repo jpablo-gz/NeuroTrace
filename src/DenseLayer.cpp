@@ -1,5 +1,5 @@
 // includes:
-#include "../include/DenseLayer.hpp"
+#include "DenseLayer.hpp"
 
 // Constructor:
 DenseLayer::DenseLayer(std::size_t input_size, std::size_t neuronsCount, ActivationType activation):

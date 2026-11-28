@@ -18,4 +18,5 @@ add_executable(NeuroTrace
     src/NeuralNetwork.cpp
 )
 
+target_include_directories(NeuroTrace PRIVATE ${PROJECT_SOURCE_DIR}/include)
 target_link_libraries(NeuroTrace PRIVATE SFML::Graphics)
