@@ -1,4 +1,4 @@
-#include "NeuralNetwork.hpp"
+#include "../include/NeuralNetwork.hpp"
 #include <cmath>
 
 NeuralNetwork::NeuralNetwork(std::size_t input_size):
