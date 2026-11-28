@@ -1,0 +1,69 @@
+#include "NeuralNetwork.hpp"
+#include <cmath>
+
+NeuralNetwork::NeuralNetwork(std::size_t input_size):
+    input_size_(input_size),
+    current_size_(input_size)
+{
+    if (input_size == 0){
+        throw DimensionError(
+            "(NeuralNetwork) El tamaño de entrada debe ser mayor a cero."
+        );
+    }
+}
+
+void NeuralNetwork::add_layer(std::size_t neurons, ActivationType activation){
+    if (neurons == 0){
+        throw DimensionError(
+            "(NeuralNetwork) El numero de neuronas de una capa debe ser mayor a cero."
+        );
+    }
+    // la nueva capa recibe de entrada la salida anterior
+    layers_.push_back(DenseLayer(current_size_, neurons, activation));
+    // actualizamos el tamaño de la salida actual
+    current_size_ = neurons;
+}
+
+Vector<double> NeuralNetwork::forward_propagation(const Vector<double>& input) const {
+    // revisamos que el tamaño del input corresponda con el tamaño esperado
+    if (input.size() != input_size_){
+        throw(
+            "(NeuralNetwork) El tamaño de entrada no coincide con el esperado por la red."
+        );
+    }
+
+    // revisemos que la red contenga capas
+    if (layers_.empty()) {
+        throw InvalidInputError(
+            "(NeuralNetwork) Agrega al menos una capa a la red para propagar."
+        );
+    }
+
+    Vector<double> output = input;
+    
+    // recorremos todas las capas de la red neuronal (la salida de uno es la entrada del siguiente)
+    for (const DenseLayer& layer : layers_){
+        output = layer.forward(output);
+    }
+    
+    return output;
+}
+
+Vector<double> softmax(const Vector<double>& results){
+
+    std::size_t size = results.size();
+    // sumatoria de valores exponenciales (todos resultan positivos)
+    double sum = 0.0;
+    for (std::size_t j = 0; j < size; j++){
+        sum += exp(results[j]);
+    }
+
+    Vector<double> output = results;
+
+    // dividimos el exponencial de cada valor para obtener probabilidad de cada resultado
+    for(std::size_t i = 0; i < size; i++){
+        output[i] = exp(output[i])/sum;
+    }
+
+    return output;
+}

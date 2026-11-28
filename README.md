@@ -9,14 +9,15 @@ El proyecto tiene estas bases:
 - `Vector<T>` para guardar listas de números.
 - `Matrix<T>` para guardar matrices y multiplicarlas por vectores.
 - `DenseLayer` para calcular una capa neuronal con pesos, sesgos y activación.
+- `NeuralNetwork` para conectar capas densas y propagar una entrada por la red.
 - CMake configurado para C++17 y SFML 3.
 
-La capa densa ya hace propagación hacia delante. Aún falta conectar varias capas, medir el error, entrenar la red, leer datos de dígitos y crear la interfaz para dibujar.
+La red ya puede conectar capas. Softmax está en desarrollo; aún falta medir la pérdida, entrenar la red, leer datos de dígitos y crear la interfaz para dibujar.
 
 ## Próximos pasos
 
-1. Crear `NeuralNetwork` para conectar varias capas.
-2. Añadir una función de pérdida para medir qué tan lejos está la predicción de la respuesta correcta.
+1. Terminar y comprobar Softmax.
+2. Añadir una función de pérdida para comparar la predicción con la respuesta correcta.
 3. Implementar retropropagación y actualización de pesos.
 4. Entrenar con imágenes de dígitos y luego conectar la interfaz gráfica.
 

@@ -15,6 +15,7 @@ find_package(SFML 3 REQUIRED COMPONENTS Graphics)
 add_executable(NeuroTrace
     src/main.cpp
     src/DenseLayer.cpp
+    src/NeuralNetwork.cpp
 )
 
 target_link_libraries(NeuroTrace PRIVATE SFML::Graphics)
