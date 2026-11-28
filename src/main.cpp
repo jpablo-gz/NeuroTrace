@@ -1,21 +1,15 @@
 #include <iostream>
 #include "../include/Matrix.hpp"
+#include "../include/DenseLayer.hpp"
 
 int main()
 {
-    Matrix<float> weights(2, 3);
-
-    weights(0, 0) = 1.0f;
-    weights(0, 1) = 2.0f;
-    weights(0, 2) = 3.0f;
-
-    weights(1, 0) = 4.0f;
-    weights(1, 1) = 5.0f;
-    weights(1, 2) = 6.0f;
-
-    Vector<float> input{1.0f, 2.0f, 3.0f};
-    Vector<float> output = weights * input;
-
-    std::cout << output << '\n';
+    DenseLayer layer(2, 3, ActivationType::RELU);
+    Vector<double> input(2);
+    input[0] = 1.0;
+    input[1] = 2.0;
+    Vector<double> output = layer.forward(input);
+    std::cout << output << std::endl; // Imprime el vector de salida
+    std::cout << std::endl;
     return 0;
 }

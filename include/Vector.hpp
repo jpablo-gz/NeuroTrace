@@ -24,6 +24,16 @@ public:
         }
     }
 
+    // Constructor con tamaño y valor inicial
+    explicit Vector(std::size_t size, const T& initial_value): data_(size, initial_value) {
+        // Las dimensiones deben ser mayores que cero
+        if (size == 0){
+            throw DimensionError(
+                "(Vector) Las dimensiones deben ser mayores que cero."
+            ); 
+        }
+    }
+
     // permite crear un vector a partir de una lista de inicialización.
     Vector(std::initializer_list<T> list): data_(list) {
         if (data_.empty()){

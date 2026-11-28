@@ -23,4 +23,10 @@ public:
     explicit IndexError(const std::string& message): NeuroTraceError(message){}
 };
 
+// Error para datos de entrada inválidos
+class InvalidInputError : public NeuroTraceError {
+public:
+    explicit InvalidInputError(const std::string& message): NeuroTraceError(message){}
+};
+
 #endif // NEUROTRACE_ERROR_H
