@@ -27,7 +27,7 @@ void NeuralNetwork::add_layer(std::size_t neurons, ActivationType activation){
 Vector<double> NeuralNetwork::forward_propagation(const Vector<double>& input) const {
     // revisamos que el tamaño del input corresponda con el tamaño esperado
     if (input.size() != input_size_){
-        throw(
+        throw DimensionError(
             "(NeuralNetwork) El tamaño de entrada no coincide con el esperado por la red."
         );
     }
@@ -47,6 +47,35 @@ Vector<double> NeuralNetwork::forward_propagation(const Vector<double>& input) c
     }
     
     return output;
+}
+
+std::vector<LayerData> NeuralNetwork::forward_training(const Vector<double>& input) const {
+    // revisamos que el tamaño del input corresponda con el tamaño esperado
+    if (input.size() != input_size_){
+        throw DimensionError(
+            "(NeuralNetwork) El tamaño de entrada no coincide con el esperado por la red."
+        );
+    }
+
+    // revisemos que la red contenga capas
+    if (layers_.empty()) {
+        throw InvalidInputError(
+            "(NeuralNetwork) Agrega al menos una capa a la red para propagar."
+        );
+    }
+
+    Vector<double> output = input;
+    // Guardamos el cache del forward de cada capa
+    std::vector<LayerData> layersCache;
+    layersCache.reserve(layers_.size());
+    
+    // recorremos todas las capas de la red neuronal (la salida de uno es la entrada del siguiente)
+    for (const DenseLayer& layer : layers_){
+        layersCache.push_back(layer.forward_training(output));
+        output = layersCache.back().a_;
+    }
+    
+    return layersCache;
 }
 
 Vector<double> softmax(const Vector<double>& results){

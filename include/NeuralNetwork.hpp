@@ -24,6 +24,9 @@ public:
 
     // Propaga la entrada por todas las capas y devuelve la salida final.
     Vector<double> forward_propagation(const Vector<double>& input) const;
+
+    // propaga hacia delante guardando el cache de cada capa para entrenamiento
+    std::vector<LayerData> forward_training(const Vector<double>& input) const;
 };
 
 // Convierte las puntuaciones de salida final en probabilidades.

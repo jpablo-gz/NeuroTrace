@@ -18,6 +18,13 @@ enum class ActivationType {
     LINEAR // devuelve x sin cambios
 };
 
+// para retropropagacion ocupamos guardar los pasos intermedios de la capa: x, z y a
+struct LayerData {
+    Vector<double> x_; // valores de entrada a la capa
+    Vector<double> z_; // valores sesgados antes de la activacion
+    Vector<double> a_; // valores sesgados despues de la activacion
+};
+
 class DenseLayer {
 private:
     std::size_t input_size_; // tamaño de entrada de la red
@@ -30,8 +37,13 @@ public:
     // Constructor, recibe el tamaño de entrada y el número de neuronas en la capa densa.
     DenseLayer(std::size_t input_size, std::size_t neuronsCount, ActivationType activation);
 
+    // Metodo de prediccion
     // Método forward, realiza la propagación hacia adelante de la capa densa.
     Vector<double> forward(const Vector<double>& input) const;
+
+    // Metodo forward de entrenamiento
+    // guarda x, z y a para poder re-ajustar parametros con gradientes
+    LayerData forward_training(const Vector<double>& input) const;
 };
 
 #endif // DENSELAYER_HPP

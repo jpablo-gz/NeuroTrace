@@ -27,6 +27,7 @@ DenseLayer::DenseLayer(std::size_t input_size, std::size_t neuronsCount, Activat
 
 // forward propagation (recibe un vector de entrada y devuelve un vector de salida):
 Vector<double> DenseLayer::forward(const Vector<double>& input) const{
+    // revisamos que se reciba la cantidad de entrada esperada
     if (input.size() != input_size_) {
         throw DimensionError(
             "(DenseLayer) Dimensiones incompatibles para la propagación hacia adelante."
@@ -60,4 +61,40 @@ Vector<double> DenseLayer::forward(const Vector<double>& input) const{
     }
 
     return output;
+}
+
+LayerData DenseLayer::forward_training(const Vector<double>& input) const {
+    if (input.size() != input_size_) {
+        throw DimensionError(
+            "(DenseLayer) Dimensiones incompatibles para la propagación hacia adelante."
+        );
+    }
+
+    // Calculamos z
+    Vector<double> z = this->weights_ * input; // Multiplicación de la matriz de pesos por los valores de entrada
+    z += this->biases_; // Suma del sesgo a la salida
+    
+    // Calculamos a (output), valores sesgados tras activacion
+    Vector<double> output = z;
+    for (std::size_t i = 0; i < output.size(); i++){
+        switch (activation_) {
+            case ActivationType::RELU:
+                output[i] = std::max(0.0, output[i]);
+                break;
+            case ActivationType::SIGMOID:
+                output[i] = 1.0 / (1.0 + std::exp(-output[i]));
+                break;
+            case ActivationType::TANH:
+                output[i] = std::tanh(output[i]);
+                break;
+            case ActivationType::LINEAR:
+                continue; // No se realiza ninguna transformación, se mantiene el valor original
+            default:
+                throw InvalidInputError(
+                    "(DenseLayer) Tipo de activación no válido."
+                );
+        }
+    }
+
+    return LayerData{input, z, output};
 }
