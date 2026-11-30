@@ -21,14 +21,14 @@ public:
         // Las dimensiones deben ser mayores que cero
         if (rows_ == 0 || columns_ == 0){
             throw DimensionError(
-                "(Matrix) Las dimensiones deben ser mayores que cero."
+                "(Matrix::Matrix) Las dimensiones deben ser mayores que cero."
             );
         }
 
         // Posible overflow si las dimensiones son demasiado grandes
         if (rows_ > data_.max_size() / columns_){
             throw DimensionError(
-                "(Matrix) Las dimensiones son demasiado grandes."
+                "(Matrix::Matrix) Las dimensiones son demasiado grandes."
             );
         }
 
@@ -42,7 +42,7 @@ public:
 
         // Verificar que el indice esté dentro de los límites
         if (row >= rows_ || column >= columns_){
-            throw IndexError("(Matrix) Indice fuera de los límites.");
+            throw IndexError("(Matrix::operator()) Indice fuera de los límites.");
         }
 
         return data_[row * columns_ + column];
@@ -53,7 +53,7 @@ public:
 
         // Verificar que el indice esté dentro de los límites
         if (row >= rows_ || column >= columns_){
-            throw IndexError("(Matrix) Indice fuera de los límites.");
+            throw IndexError("(Matrix::operator() const) Indice fuera de los límites.");
         }
 
         return data_[row * columns_ + column];
@@ -79,7 +79,7 @@ public:
         // el vector debe tener el mismo número de columnas que la matriz
         if (columns_ != vector.size()) {
             throw DimensionError(
-                "(Matrix * Vector) Dimensiones incompatibles para la multiplicación."
+                "(Matrix::operator*) Dimensiones incompatibles para la multiplicación Matrix * Vector."
             );
         }
 

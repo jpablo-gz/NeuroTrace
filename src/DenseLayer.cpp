@@ -1,6 +1,30 @@
 // includes:
 #include "DenseLayer.hpp"
 
+// Metodos privados:
+
+// derivada de activacion de una sola neurona
+// z_out: salida sin activacion, a_out: salida tras activacion
+double DenseLayer::activation_derivative(double z_out, double a_out) const {
+    // utilizamos la derivada del metodo de activacion correspondiente
+    switch (activation_) {
+        case ActivationType::RELU:
+            return (z_out > 0)? 1.0 : 0.0; // 1 si z > 0, si no 0
+        case ActivationType::SIGMOID:
+            return a_out * (1.0 - a_out);
+        case ActivationType::TANH:
+            return 1.0 - (a_out * a_out);
+        case ActivationType::LINEAR:
+            return 1.0;
+        default:
+            throw InvalidInputError(
+                "(DenseLayer::activation_derivative) Tipo de activación no válido."
+            );
+    }
+}
+
+// Metodos publicos:
+
 // Constructor:
 DenseLayer::DenseLayer(std::size_t input_size, std::size_t neuronsCount, ActivationType activation):
     input_size_(input_size),
@@ -30,7 +54,7 @@ Vector<double> DenseLayer::forward(const Vector<double>& input) const{
     // revisamos que se reciba la cantidad de entrada esperada
     if (input.size() != input_size_) {
         throw DimensionError(
-            "(DenseLayer) Dimensiones incompatibles para la propagación hacia adelante."
+            "(DenseLayer::forward) Dimensiones incompatibles para la propagación hacia adelante."
         );
     }
 
@@ -55,7 +79,7 @@ Vector<double> DenseLayer::forward(const Vector<double>& input) const{
                 continue; // No se realiza ninguna transformación, se mantiene el valor original
             default:
                 throw InvalidInputError(
-                    "(DenseLayer) Tipo de activación no válido."
+                    "(DenseLayer::forward) Tipo de activación no válido."
                 );
         }
     }
@@ -66,7 +90,7 @@ Vector<double> DenseLayer::forward(const Vector<double>& input) const{
 LayerData DenseLayer::forward_training(const Vector<double>& input) const {
     if (input.size() != input_size_) {
         throw DimensionError(
-            "(DenseLayer) Dimensiones incompatibles para la propagación hacia adelante."
+            "(DenseLayer::forward_training) Dimensiones incompatibles para la propagación hacia adelante."
         );
     }
 
@@ -91,7 +115,7 @@ LayerData DenseLayer::forward_training(const Vector<double>& input) const {
                 continue; // No se realiza ninguna transformación, se mantiene el valor original
             default:
                 throw InvalidInputError(
-                    "(DenseLayer) Tipo de activación no válido."
+                    "(DenseLayer::forward_training) Tipo de activación no válido."
                 );
         }
     }
@@ -103,21 +127,21 @@ LayerGradients DenseLayer::calculate_gradients(const LayerData& cache, const Vec
     // el tamaño de la entrada de la capa debe ser igual al tamaño esperado por la misma
     if (cache.x_.size() != input_size_) {
         throw DimensionError(
-            "(DenseLayer) El tamaño del cache.x_ no coincide con las entradas de la capa."
+            "(DenseLayer::calculate_gradients) El tamaño del cache.x_ no coincide con las entradas de la capa."
         );
     }
 
     // comprobamos que delta tenga tantos valores como neuronas tiene la capa
     if (delta.size() != neuronsCount_) {
         throw DimensionError(
-            "(DenseLayer) El tamaño de delta no coincide con las neuronas de la capa."
+            "(DenseLayer::calculate_gradients) El tamaño de delta no coincide con las neuronas de la capa."
         );
     }
 
     // z_ y a_ deben tener un valor por neurona
     if (cache.z_.size() != neuronsCount_ || cache.a_.size() != neuronsCount_) {
         throw DimensionError(
-            "(DenseLayer) Las salidas x_ y a_ no coinciden con el numero de neuronas de la capa."
+            "(DenseLayer::calculate_gradients) Los tamaños de cache.z_ y cache.a_ no coinciden con el número de neuronas de la capa."
         );
     }
 
@@ -135,4 +159,43 @@ LayerGradients DenseLayer::calculate_gradients(const LayerData& cache, const Vec
     Vector<double> d_biases = delta;
 
     return LayerGradients{d_weights, d_biases};
+}
+
+LayerBackData DenseLayer::backward(const LayerData& cache, const Vector<double>& gradient_next) const {
+    // Debe llegar un gradiente por cada neurona de la capa
+    if (gradient_next.size() != neuronsCount_) {
+        throw DimensionError(
+            "(DenseLayer::backward) el gradiente recibido no concuerda con el numero de neuronas."
+        );
+    }
+
+    // validamos que cache.z_ y cache.a_ tengan el mismo tamaño que el numero de neuronas en la capa.
+    if (cache.z_.size() != neuronsCount_ || cache.a_.size() != neuronsCount_){
+        throw DimensionError(
+            "(DenseLayer::backward) el tamaño del vector de salida en cache no concuerda con el numero de neuronas en la capa."
+        );
+    }
+
+    // Convertimos el gradiente de entrada en el delta local
+    // dL/dz = (dL/da) * f'(z).
+    Vector<double> delta(neuronsCount_);
+
+    for (std::size_t i = 0; i < neuronsCount_; ++i){
+        delta[i] = gradient_next[i] * activation_derivative(cache.z_[i], cache.a_[i]);
+    }
+
+    // calculamos los gradientes de pesos y sesgos de esta capa
+    LayerGradients gradients = calculate_gradients(cache, delta);
+
+    // calculamos el gradiente respecto a cada entrada de la capa, este resultado se pasa a la capa anterior
+    Vector<double> input_gradients(input_size_, 0.0);
+
+    for (std::size_t j = 0; j < input_size_; ++j){
+        for (std::size_t i = 0; i < neuronsCount_; ++i){
+            input_gradients[j] += weights_(i, j) * delta[i];
+        }
+    }
+
+    // Devolvemos gradientes de parametros y gradientes de entrada para luego modificar pesos y sesgos.
+    return LayerBackData{gradients, input_gradients};
 }

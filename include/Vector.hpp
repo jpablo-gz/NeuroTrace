@@ -19,7 +19,7 @@ public:
         // Las dimensiones deben ser mayores que cero
         if (size == 0){
             throw DimensionError(
-                "(Vector) Las dimensiones deben ser mayores que cero."
+                "(Vector::Vector) Las dimensiones deben ser mayores que cero."
             ); 
         }
     }
@@ -29,7 +29,7 @@ public:
         // Las dimensiones deben ser mayores que cero
         if (size == 0){
             throw DimensionError(
-                "(Vector) Las dimensiones deben ser mayores que cero."
+                "(Vector::Vector) Las dimensiones deben ser mayores que cero."
             ); 
         }
     }
@@ -38,7 +38,7 @@ public:
     Vector(std::initializer_list<T> list): data_(list) {
         if (data_.empty()){
             throw DimensionError(
-                "(Vector) Las dimensiones deben ser mayores que cero."
+                "(Vector::Vector) Las dimensiones deben ser mayores que cero."
             );
         }
     }
@@ -46,7 +46,7 @@ public:
     // Accede a un elemento para lectura y escritura.
     T& operator[](std::size_t index){
         if (index >= data_.size()){
-            throw IndexError("(Vector) Indice fuera de los límites.");
+            throw IndexError("(Vector::operator[]) Indice fuera de los límites.");
         }
         return data_[index];
     }
@@ -54,7 +54,7 @@ public:
     // Accede a un elemento para solo lectura.
     const T& operator[](std::size_t index) const {
         if (index >= data_.size()){
-            throw IndexError("(Vector) Indice fuera de los límites.");
+            throw IndexError("(Vector::operator[] const) Indice fuera de los límites.");
         }
         return data_[index];
     }
@@ -68,7 +68,7 @@ public:
     Vector<T>& operator+=(const Vector& other) {
         if (size() != other.size()) {
             throw DimensionError(
-                "(Vector) Dimensiones incompatibles para la suma."
+                "(Vector::operator+=) Dimensiones incompatibles para la suma."
             );
         }
 
@@ -83,7 +83,7 @@ public:
     Vector<T> operator-(const Vector<T>& other) const{
         if (size() != other.size()){
             throw DimensionError(
-                "(Vector) tamaños incompatibles para la resta"
+                "(Vector::operator-) Tamaños incompatibles para la resta."
             );
         }
 

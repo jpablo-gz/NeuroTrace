@@ -31,6 +31,12 @@ struct LayerGradients {
     Vector<double> d_biases_;
 };
 
+// Estructura para agrupar gradientes de la capa y de la entrada
+struct LayerBackData {
+    LayerGradients gradients_;
+    Vector<double> input_gradient_;
+};
+
 class DenseLayer {
 private:
     std::size_t input_size_; // tamaño de entrada de la red
@@ -38,6 +44,9 @@ private:
     Matrix<double> weights_; // pesos por entrada (neuronas x entradas)
     Vector<double> biases_; // sesgo por neurona (neuronas)
     ActivationType activation_; // activacion elegida
+
+    // obtenemos la derivada de la activacion para una sola neurona
+    double activation_derivative(double z, double a) const;
 
 public:
     // Constructor, recibe el tamaño de entrada y el número de neuronas en la capa densa.
@@ -54,6 +63,16 @@ public:
     // calculamos los gradientes de los pesos y sesgos con el delta de la capa siguiente
     // solo calcula gradientes, no los aplica a los pesos y sesgos de la capa.
     LayerGradients calculate_gradients(const LayerData& cache, const Vector<double>& delta) const;
+
+    // recibe los gradientes de la siguiente capa para calcular sus propios y devolver los gradientes de entrada a la capa anterior.
+    LayerBackData backward(const LayerData& cache, const Vector<double>& gradient_next) const;
 };
 
 #endif // DENSELAYER_HPP
+
+/*
+Recorrido de retro-propagacion:
+1.- se calcula el delta final con gradient delta.
+2.- se llama a "backward" en la capa de salida, devuelve los gradientes de esa capa, y los de la salida de la capa anterior.
+3.- cada capa oculta debe de llamar a "backward" de igual manera. -> el ciclo lo maneja NeuralNetwork.
+*/

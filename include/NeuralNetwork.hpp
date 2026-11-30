@@ -33,9 +33,9 @@ public:
 Vector<double> softmax(const Vector<double>& results);
 
 // Medicion de error de la red neuronal mediante entropia cruzada
-// probabilities: vector obtenido tras softmax
+// logits: ultima salida de la red neuronal
 // correct_index: indice del vector que representa la respuesta correcta
-double cross_entropy (const Vector<double>& probabilities, std::size_t correct_index);
+double cross_entropy (const Vector<double>& logits, std::size_t correct_index);
 
 // Obtiene el delta de la ultima capa para obtener el cambio del gradiente
 // ultima salida de red -> softmax -> gradient delta (gd = p - y) 

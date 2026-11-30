@@ -7,7 +7,7 @@ NeuralNetwork::NeuralNetwork(std::size_t input_size):
 {
     if (input_size == 0){
         throw DimensionError(
-            "(NeuralNetwork) El tamaño de entrada debe ser mayor a cero."
+            "(NeuralNetwork::NeuralNetwork) El tamaño de entrada debe ser mayor a cero."
         );
     }
 }
@@ -15,7 +15,7 @@ NeuralNetwork::NeuralNetwork(std::size_t input_size):
 void NeuralNetwork::add_layer(std::size_t neurons, ActivationType activation){
     if (neurons == 0){
         throw DimensionError(
-            "(NeuralNetwork) El numero de neuronas de una capa debe ser mayor a cero."
+            "(NeuralNetwork::add_layer) El número de neuronas de una capa debe ser mayor a cero."
         );
     }
     // la nueva capa recibe de entrada la salida anterior
@@ -28,14 +28,14 @@ Vector<double> NeuralNetwork::forward_propagation(const Vector<double>& input) c
     // revisamos que el tamaño del input corresponda con el tamaño esperado
     if (input.size() != input_size_){
         throw DimensionError(
-            "(NeuralNetwork) El tamaño de entrada no coincide con el esperado por la red."
+            "(NeuralNetwork::forward_propagation) El tamaño de entrada no coincide con el esperado por la red."
         );
     }
 
     // revisemos que la red contenga capas
     if (layers_.empty()) {
         throw InvalidInputError(
-            "(NeuralNetwork) Agrega al menos una capa a la red para propagar."
+            "(NeuralNetwork::forward_propagation) Agrega al menos una capa a la red para propagar."
         );
     }
 
@@ -53,14 +53,14 @@ std::vector<LayerData> NeuralNetwork::forward_training(const Vector<double>& inp
     // revisamos que el tamaño del input corresponda con el tamaño esperado
     if (input.size() != input_size_){
         throw DimensionError(
-            "(NeuralNetwork) El tamaño de entrada no coincide con el esperado por la red."
+            "(NeuralNetwork::forward_training) El tamaño de entrada no coincide con el esperado por la red."
         );
     }
 
     // revisemos que la red contenga capas
     if (layers_.empty()) {
         throw InvalidInputError(
-            "(NeuralNetwork) Agrega al menos una capa a la red para propagar."
+            "(NeuralNetwork::forward_training) Agrega al menos una capa a la red para propagar."
         );
     }
 
@@ -79,50 +79,71 @@ std::vector<LayerData> NeuralNetwork::forward_training(const Vector<double>& inp
 }
 
 Vector<double> softmax(const Vector<double>& results){
-
     std::size_t size = results.size();
+    // revisamos que el vactor no este vacio
+    if (size == 0){
+        throw DimensionError(
+            "(softmax) El vector de resultados no puede estar vacío."
+        );
+    }
+
+    // obtenemos el mayor resultado del vector
+    double max_r = results[0];
+    for (std::size_t i = 1; i < size; ++i) {
+        if (results[i] > max_r) {
+            max_r = results[i];
+        }
+    }
+
+    Vector<double> output(size);
     // sumatoria de valores exponenciales (todos resultan positivos)
     double sum = 0.0;
     for (std::size_t j = 0; j < size; j++){
+        output[j] = std::exp(results[j] - max_r);
         sum += exp(results[j]);
     }
 
-    Vector<double> output = results;
-
     // dividimos el exponencial de cada valor para obtener probabilidad de cada resultado
     for(std::size_t i = 0; i < size; i++){
-        output[i] = exp(output[i])/sum;
+        output[i] /= sum;
     }
 
     return output;
 }
 
-double cross_entropy (const Vector<double>& probabilities, std::size_t correct_index){
+double cross_entropy (const Vector<double>& logits, std::size_t correct_index){
+    std::size_t size_l = logits.size();
+
+    // checamos que el vactor no este vacio
+    if (size_l == 0) {
+        throw DimensionError(
+            "(cross_entropy) El vector recibido no puede estar vacio"
+        );
+    }
+
     // checamos que el indice si corresponda a un indice real del vector
-    if (correct_index >= probabilities.size()){
+    if (correct_index >= size_l){
         throw IndexError(
-            "(Cross-Entropy) Indice fuera del rango del vector de probabilidades."
-        );
-    }
-    
-    // probabilidad que corresponde al valor correcto
-    const double correct_p =probabilities[correct_index];
-
-    // valor es infinito o sale del rango de 0 a 1
-    if (!isfinite(correct_p) || correct_p < 0.0 || correct_p > 1.0){
-        throw InvalidInputError(
-            "(Cross-Entropy) La probabilidad debe ser finita, y estar entre 0 y 1."
+            "(cross_entropy) Índice fuera del rango del vector."
         );
     }
 
-    // limite inferior cercano a 0, In(0) es infinito
-    constexpr double epsilon = 1e-15; // max loss = 34.54
+    // Buscamos el logit más grande para estabilizar el cálculo y evitar que exp(logit) se desborde.
+    double max_l = logits[0];
+    for (std::size_t m = 1; m < size_l; ++m) {
+        if (logits[m] > max_l) {
+            max_l = logits[m];
+        }
+    }
 
-    // si la probabilidad es menor al limite inferior, usamos el limite inferior
-    const double safe_p = (correct_p < epsilon)? epsilon : correct_p;
+    // exp(logit - máximo). se mantiene asi para no llegar a un desbordamiento
+    double sum_exp = 0.0;
+    for (std::size_t i = 0; i < size_l; ++i){
+        sum_exp += std::exp(logits[i] - max_l);
+    }
 
-    // calculamos perdida -In(correct_index);
-    return -std::log(safe_p);
+    // Calculamos la entropía cruzada para la clase correcta, con el ajuste de estabilidad (+maximo)
+    return std::log(sum_exp) + max_l - logits[correct_index];
 }
 
 Vector<double> gradient_delta(const Vector<double>& probabilities, const std::size_t correct_index) {
@@ -132,7 +153,7 @@ Vector<double> gradient_delta(const Vector<double>& probabilities, const std::si
     // Verifica que el indice exista en vector
     if (correct_index >= vec_size){
         throw IndexError (
-            "(NeuralNetwork) correct_index no entra dentro del rango del vector."
+            "(gradient_delta) correct_index está fuera del rango del vector."
         );
     }
 
