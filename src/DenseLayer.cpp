@@ -98,3 +98,41 @@ LayerData DenseLayer::forward_training(const Vector<double>& input) const {
 
     return LayerData{input, z, output};
 }
+
+LayerGradients DenseLayer::calculate_gradients(const LayerData& cache, const Vector<double>& delta) const {
+    // el tamaño de la entrada de la capa debe ser igual al tamaño esperado por la misma
+    if (cache.x_.size() != input_size_) {
+        throw DimensionError(
+            "(DenseLayer) El tamaño del cache.x_ no coincide con las entradas de la capa."
+        );
+    }
+
+    // comprobamos que delta tenga tantos valores como neuronas tiene la capa
+    if (delta.size() != neuronsCount_) {
+        throw DimensionError(
+            "(DenseLayer) El tamaño de delta no coincide con las neuronas de la capa."
+        );
+    }
+
+    // z_ y a_ deben tener un valor por neurona
+    if (cache.z_.size() != neuronsCount_ || cache.a_.size() != neuronsCount_) {
+        throw DimensionError(
+            "(DenseLayer) Las salidas x_ y a_ no coinciden con el numero de neuronas de la capa."
+        );
+    }
+
+    // Matriz de gradientes de pesos, tamaño neurons x input size
+    Matrix<double> d_weights(neuronsCount_, input_size_);
+
+    // recorremos cada neurona i, y entrada j, aplicamos el delta a cada entrada de la capa para obtener el gradiente de los pesos.
+    for(std::size_t i = 0; i < neuronsCount_; ++i){
+        for (std::size_t j = 0; j < input_size_; ++j){
+            d_weights(i, j) = delta[i] * cache.x_[j];
+        }
+    }
+
+    // El gradiente de cada sesgo es el delta de su neurona
+    Vector<double> d_biases = delta;
+
+    return LayerGradients{d_weights, d_biases};
+}

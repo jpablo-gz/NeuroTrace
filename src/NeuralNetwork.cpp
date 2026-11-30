@@ -124,3 +124,23 @@ double cross_entropy (const Vector<double>& probabilities, std::size_t correct_i
     // calculamos perdida -In(correct_index);
     return -std::log(safe_p);
 }
+
+Vector<double> gradient_delta(const Vector<double>& probabilities, const std::size_t correct_index) {
+    // tamaño de vector
+    const std::size_t vec_size = probabilities.size();
+
+    // Verifica que el indice exista en vector
+    if (correct_index >= vec_size){
+        throw IndexError (
+            "(NeuralNetwork) correct_index no entra dentro del rango del vector."
+        );
+    }
+
+    // Vector delta del tamaño de probabilities
+    Vector<double> delta = probabilities;
+
+    // delta = probabilities - one_hot en correct_index
+    delta[correct_index] -= 1.0;
+
+    return delta;
+}

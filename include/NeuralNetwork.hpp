@@ -37,4 +37,8 @@ Vector<double> softmax(const Vector<double>& results);
 // correct_index: indice del vector que representa la respuesta correcta
 double cross_entropy (const Vector<double>& probabilities, std::size_t correct_index);
 
+// Obtiene el delta de la ultima capa para obtener el cambio del gradiente
+// ultima salida de red -> softmax -> gradient delta (gd = p - y) 
+Vector<double> gradient_delta(const Vector<double>& probabilities, std::size_t correct_index);
+
 #endif // NEURALNETWORK_HPP

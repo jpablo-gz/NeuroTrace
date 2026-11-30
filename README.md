@@ -9,17 +9,19 @@ El proyecto tiene estas bases:
 - `Vector<T>` para guardar listas de números.
 - `Matrix<T>` para guardar matrices y multiplicarlas por vectores.
 - `DenseLayer` para calcular una capa neuronal con pesos, sesgos y activación.
-- `NeuralNetwork` para conectar capas densas y propagar una entrada por la red.
+- `NeuralNetwork` para conectar capas densas y propagar entradas por la red.
+- Cachés de entrenamiento por capa con los valores de entrada, preactivación y salida.
+- Softmax y entropía cruzada para convertir puntuaciones en probabilidades y medir la pérdida.
+- Cálculo de `delta` y gradientes de pesos y sesgos para una capa densa.
 - CMake configurado para C++17 y SFML 3.
 
-La red ya puede conectar capas. Softmax está en desarrollo; aún falta medir la pérdida, entrenar la red, leer datos de dígitos y crear la interfaz para dibujar.
+La red todavía no propaga gradientes por las capas ocultas ni actualiza sus pesos. Aún falta completar el entrenamiento, leer datos de dígitos y crear la interfaz para dibujar.
 
 ## Próximos pasos
 
-1. Terminar y comprobar Softmax.
-2. Añadir una función de pérdida para comparar la predicción con la respuesta correcta.
-3. Implementar retropropagación y actualización de pesos.
-4. Entrenar con imágenes de dígitos y luego conectar la interfaz gráfica.
+1. Propagar los gradientes por las capas ocultas.
+2. Actualizar pesos y sesgos con descenso del gradiente.
+3. Entrenar con imágenes de dígitos y luego conectar la interfaz gráfica.
 
 Para reconocer los dígitos, cada imagen de 28 × 28 píxeles se convertirá en un vector de 784 valores. Los valores de gris se normalizarán entre 0 y 1.
 

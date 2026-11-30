@@ -25,6 +25,12 @@ struct LayerData {
     Vector<double> a_; // valores sesgados despues de la activacion
 };
 
+// Estructura para devolver gradientes en Back propagation
+struct LayerGradients {
+    Matrix<double> d_weights_;
+    Vector<double> d_biases_;
+};
+
 class DenseLayer {
 private:
     std::size_t input_size_; // tamaño de entrada de la red
@@ -44,6 +50,10 @@ public:
     // Metodo forward de entrenamiento
     // guarda x, z y a para poder re-ajustar parametros con gradientes
     LayerData forward_training(const Vector<double>& input) const;
+
+    // calculamos los gradientes de los pesos y sesgos con el delta de la capa siguiente
+    // solo calcula gradientes, no los aplica a los pesos y sesgos de la capa.
+    LayerGradients calculate_gradients(const LayerData& cache, const Vector<double>& delta) const;
 };
 
 #endif // DENSELAYER_HPP

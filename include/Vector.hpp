@@ -65,7 +65,7 @@ public:
     }
 
     // suma otro vector al vector actual
-    Vector& operator+=(const Vector& other) {
+    Vector<T>& operator+=(const Vector& other) {
         if (size() != other.size()) {
             throw DimensionError(
                 "(Vector) Dimensiones incompatibles para la suma."
@@ -77,6 +77,23 @@ public:
         }
 
         return *this;
+    }
+
+    // sobrecarga de resta de vecctores
+    Vector<T> operator-(const Vector<T>& other) const{
+        if (size() != other.size()){
+            throw DimensionError(
+                "(Vector) tamaños incompatibles para la resta"
+            );
+        }
+
+        Vector<T> result = *this;
+
+        for (std::size_t i = 0; i < size(); ++i) {
+            result[i] -= other[i];
+        }
+
+        return result;
     }
 
     // Imprime el vector y sus datos en la terminal.
