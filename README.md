@@ -16,11 +16,11 @@ El proyecto ya tiene una red neuronal densa básica:
 - Actualización de pesos y sesgos mediante descenso del gradiente.
 - `ModelStorage` para guardar y reconstruir la arquitectura, los pesos y los sesgos desde un archivo binario.
 - `MnistDataset` para leer imágenes y etiquetas desde archivos IDX de MNIST.
-- `main.cpp` carga los conjuntos de entrenamiento y prueba y muestra información de una imagen.
+- `main.cpp` entrena una red con 784 entradas, dos capas ocultas de 64 neuronas y diez salidas; también puede evaluar el modelo guardado con el conjunto de prueba.
 
 El ciclo básico de entrenamiento es: propagación hacia delante, cálculo de la pérdida y del gradiente de salida, retropropagación y actualización de parámetros. La última capa del ejemplo usa activación `LINEAR` para producir logits.
 
-La lectura de MNIST ya está conectada a `main.cpp`. Todavía falta conectar las imágenes y etiquetas al ciclo de entrenamiento, configurar la red con 784 entradas y diez salidas, y evaluar su precisión.
+La lectura de MNIST está conectada al entrenamiento y la evaluación. El modo `predict` carga el modelo guardado y mide su precisión en las imágenes de prueba. El modo `train` ejecuta dos épocas y guarda el modelo.
 
 ## Leer MNIST
 
@@ -47,14 +47,33 @@ std::size_t label = train_dataset.get_label(0);
 
 ## Guardar y cargar modelos
 
-`ModelStorage` guarda la arquitectura, las dimensiones, las funciones de activación, los pesos y los sesgos en `models/neurotrace_model.bin`. La carpeta se crea automáticamente. Las imágenes y etiquetas de MNIST no se guardan dentro del archivo del modelo; los binarios generados en `models/` se ignoran en Git.
+Desde la raíz del proyecto, ejecuta `train` para empezar con pesos nuevos:
+
+```sh
+./build/NeuroTrace train
+```
+
+Para continuar el entrenamiento desde el modelo existente, ejecuta `resume`:
+
+```sh
+./build/NeuroTrace resume
+```
+
+`resume` carga `models/neurotrace_model.bin`, entrena dos épocas adicionales y guarda los parámetros actualizados en el mismo archivo. Si el archivo no existe o es inválido, el programa muestra el error sin iniciar una red nueva.
+
+`ModelStorage` guarda la arquitectura, las dimensiones, las funciones de activación, los pesos y los sesgos. La carpeta de modelos se crea automáticamente. Para evaluar con el conjunto de prueba:
+
+```sh
+./build/NeuroTrace predict
+```
+
+Si no se indica un modo, el programa ejecuta `predict`. La evaluación muestra algunas predicciones, la precisión y la pérdida media. Las imágenes y etiquetas no se guardan dentro del modelo; los archivos binarios generados en `models/` se ignoran en Git.
 
 ## Próximos pasos
 
-1. Entrenar con los ejemplos y etiquetas de MNIST y medir la precisión con el conjunto de prueba.
-2. Conectar el guardado al final del entrenamiento y la carga antes de predecir.
-3. Crear la interfaz para dibujar un dígito y mostrar las probabilidades para los diez números.
-4. Comparar el tiempo de entrenamiento secuencial y con varios hilos, y documentar los resultados.
+1. Mejorar y comparar configuraciones usando la precisión del conjunto de prueba.
+2. Conectar la predicción con el lienzo y mostrar las probabilidades para los diez números.
+3. Comparar el tiempo de entrenamiento secuencial y con varios hilos, y documentar los resultados.
 
 La versión final usará diez salidas, una por cada dígito del 0 al 9. El tamaño de la capa oculta se determinará durante las pruebas.
 
