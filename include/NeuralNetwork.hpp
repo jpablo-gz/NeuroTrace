@@ -3,6 +3,7 @@
 
 #include "DenseLayer.hpp"
 #include "NeuroTraceError.hpp"
+#include <algorithm>
 #include <cstddef>
 #include <vector>
 
@@ -27,6 +28,14 @@ public:
 
     // propaga hacia delante guardando el cache de cada capa para entrenamiento
     std::vector<LayerData> forward_training(const Vector<double>& input) const;
+
+    // retro-propagacion, aplicado a todas las capas en orden inverso.
+    // layers_cache: el cache de todas las capas tras forward_training.
+    // output_delta: el delta tras gradient delta en la ultima capa de la red.
+    std::vector<LayerGradients> back_propagation(const std::vector<LayerData>& layers_cache, const Vector<double>& output_delta) const;
+
+    // se recorren las capas y se reparametrizan todos los pesos y sesgos con los gradientes obtenidos
+    void update_parameters(const std::vector<LayerGradients>& layers_gradients, const double& learning_rate);
 };
 
 // Convierte las puntuaciones de salida final en probabilidades.

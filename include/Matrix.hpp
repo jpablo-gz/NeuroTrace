@@ -105,6 +105,10 @@ public:
     std::size_t get_Cols() const{
         return columns_;
     }
+
+    std::size_t size() const {
+        return data_.size();
+    }
 };
 
 #endif // NEUROTRACE_MATRIX_HPP

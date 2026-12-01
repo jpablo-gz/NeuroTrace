@@ -66,6 +66,12 @@ public:
 
     // recibe los gradientes de la siguiente capa para calcular sus propios y devolver los gradientes de entrada a la capa anterior.
     LayerBackData backward(const LayerData& cache, const Vector<double>& gradient_next) const;
+
+    // devuelve el numero de neuronas de la capa
+    std::size_t get_neuronsCount() const{ return neuronsCount_; }
+
+    // aplica los gradientes calculados a pesos y sesgos
+    void re_parameterize(const LayerGradients& gradients, const double& learning_rate);
 };
 
 #endif // DENSELAYER_HPP

@@ -199,3 +199,29 @@ LayerBackData DenseLayer::backward(const LayerData& cache, const Vector<double>&
     // Devolvemos gradientes de parametros y gradientes de entrada para luego modificar pesos y sesgos.
     return LayerBackData{gradients, input_gradients};
 }
+
+void DenseLayer::re_parameterize(const LayerGradients& gradients, const double& learning_rate) {
+    if (learning_rate <= 0 || !isfinite(learning_rate)) {
+        throw InvalidInputError(
+            "(DenseLayer::re_parameterize) learning_rate debe de ser positivo, diferente a 0 y finito."
+        );
+    }
+
+    if (gradients.d_weights_.size() != weights_.size() || gradients.d_biases_.size() != biases_.size()){
+        throw DimensionError(
+            "(DenseLayer::re_parameterize) el tamaño de los vectores de pesos y sesgos no coinciden con el tamaño en la capa"
+        );
+    }
+
+    // Actualizamos cada peso: peso = peso - tasa_de_aprendizaje * gradiente.
+    for (std::size_t i = 0; i < neuronsCount_; ++i) {
+        for (std::size_t j = 0; j < input_size_; ++j) {
+            weights_(i, j) -= learning_rate * gradients.d_weights_(i, j);
+        }
+    }
+
+    // Actualizamos cada sesgo con la misma regla.
+    for (std::size_t i = 0; i < neuronsCount_; ++i) {
+        biases_[i] -= learning_rate * gradients.d_biases_[i];
+    }
+}

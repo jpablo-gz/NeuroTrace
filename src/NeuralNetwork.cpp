@@ -78,6 +78,77 @@ std::vector<LayerData> NeuralNetwork::forward_training(const Vector<double>& inp
     return layersCache;
 }
 
+std::vector<LayerGradients> NeuralNetwork::back_propagation(const std::vector<LayerData>& layers_cache, const Vector<double>& output_delta) const {
+    // verificamos que la red contenga capas
+    if (layers_.size() == 0) {
+        throw DimensionError(
+            "(back_propagation) la red actualmente no tiene capas." 
+        );
+    }
+
+    // verificamos que ninguno de los dos vectores este vacio
+    if (layers_cache.size() == 0 || output_delta.size() == 0) {
+        throw DimensionError(
+            "(back_propagation) uno de los dos vectores recibidos esta vacio."
+        );
+    }
+
+    // verificamos que haya exactamente un cache por capa
+    if (layers_cache.size() != layers_.size()) {
+        throw DimensionError(
+            "(back_propagation) el vector layers_cache no concuerda en tamaño con la cantidad de capas en la red."
+        );
+    }
+
+    // verificamos que el tamaño de output delta coincida con el numero de neuronas en la ultima capa
+    if (output_delta.size() != layers_.back().get_neuronsCount()){
+        throw DimensionError(
+            "(back_propagation) el tamaño de output_delta no concuerda con el numero de neuronas de la ultima capa."
+        );
+    }
+
+    // inicializacion del vector de resultados
+    std::vector<LayerGradients> layers_gradients;
+    layers_gradients.reserve(layers_.size());
+
+    Vector<double> gradient = output_delta;
+
+    for (std::size_t i = layers_.size(); i > 0; --i) {
+        const std::size_t j = i - 1;
+
+        LayerBackData back_data = layers_[j].backward(layers_cache[j], gradient);
+
+        layers_gradients.push_back(back_data.gradients_);
+        gradient = back_data.input_gradient_;
+    }
+
+    // Dejamos el vector en el mismo orden que las capas de la red.
+    std::reverse(layers_gradients.begin(), layers_gradients.end());
+
+    return layers_gradients;
+}
+
+void NeuralNetwork::update_parameters(const std::vector<LayerGradients>& layers_gradients, const double& learning_rate) {
+    // La red debe tener capas para poder actualizar sus parámetros.
+    if (layers_.empty()) {
+        throw InvalidInputError(
+            "(NeuralNetwork::update_parameters) La red no tiene capas."
+        );
+    }
+
+    // Debe recibirse un conjunto de gradientes por cada capa.
+    if (layers_gradients.size() != layers_.size()) {
+        throw DimensionError(
+            "(NeuralNetwork::update_parameters) La cantidad de gradientes no coincide con la cantidad de capas."
+        );
+    }
+
+    // Cada capa actualiza sus propios pesos y sesgos.
+    for (std::size_t i = 0; i < layers_.size(); ++i) {
+        layers_[i].re_parameterize(layers_gradients[i], learning_rate);
+    }
+}
+
 Vector<double> softmax(const Vector<double>& results){
     std::size_t size = results.size();
     // revisamos que el vactor no este vacio
@@ -99,8 +170,9 @@ Vector<double> softmax(const Vector<double>& results){
     // sumatoria de valores exponenciales (todos resultan positivos)
     double sum = 0.0;
     for (std::size_t j = 0; j < size; j++){
-        output[j] = std::exp(results[j] - max_r);
-        sum += exp(results[j]);
+        const double exp_value = std::exp(results[j] - max_r);
+        output[j] = exp_value;
+        sum += exp_value;
     }
 
     // dividimos el exponencial de cada valor para obtener probabilidad de cada resultado

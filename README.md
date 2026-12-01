@@ -4,26 +4,29 @@ NeuroTrace es un proyecto en C++ para reconocer dígitos escritos a mano con una
 
 ## Estado actual
 
-El proyecto tiene estas bases:
+El proyecto ya tiene una red neuronal densa básica:
 
 - `Vector<T>` para guardar listas de números.
 - `Matrix<T>` para guardar matrices y multiplicarlas por vectores.
-- `DenseLayer` para calcular una capa neuronal con pesos, sesgos y activación.
-- `NeuralNetwork` para conectar capas densas y propagar entradas por la red.
-- Cachés de entrenamiento por capa con los valores de entrada, preactivación y salida.
-- Softmax y entropía cruzada para convertir puntuaciones en probabilidades y medir la pérdida.
-- Cálculo de `delta` y gradientes de pesos y sesgos para una capa densa.
-- CMake configurado para C++17 y SFML 3.
+- `DenseLayer` para calcular una capa con pesos, sesgos y funciones de activación.
+- `NeuralNetwork` para conectar capas y propagar entradas por la red.
+- Cachés de entrenamiento con las entradas, las preactivaciones y las salidas de cada capa.
+- `softmax` para convertir logits en probabilidades y entropía cruzada estable para medir la pérdida.
+- Retropropagación para calcular gradientes en todas las capas.
+- Actualización de pesos y sesgos mediante descenso del gradiente.
+- Un ejemplo en `main.cpp` que entrena la red con un solo dato.
 
-La red todavía no propaga gradientes por las capas ocultas ni actualiza sus pesos. Aún falta completar el entrenamiento, leer datos de dígitos y crear la interfaz para dibujar.
+El ciclo básico de entrenamiento es: propagación hacia delante, cálculo de la pérdida y del gradiente de salida, retropropagación y actualización de parámetros. La última capa del ejemplo usa activación `LINEAR` para producir logits.
+
+El ejemplo actual sirve para practicar el ciclo con un dato. Todavía falta cargar un conjunto de imágenes de dígitos, entrenar con muchos ejemplos y crear la interfaz para dibujar y probar predicciones.
 
 ## Próximos pasos
 
-1. Propagar los gradientes por las capas ocultas.
-2. Actualizar pesos y sesgos con descenso del gradiente.
-3. Entrenar con imágenes de dígitos y luego conectar la interfaz gráfica.
+1. Preparar y cargar datos de imágenes de dígitos para entrenar con muchos ejemplos.
+2. Evaluar las predicciones y ajustar la configuración de la red.
+3. Crear la interfaz para dibujar un dígito y mostrar la predicción.
 
-Para reconocer los dígitos, cada imagen de 28 × 28 píxeles se convertirá en un vector de 784 valores. Los valores de gris se normalizarán entre 0 y 1.
+Cada imagen de 28 × 28 píxeles se representará como un vector de 784 valores. Los niveles de gris se normalizarán entre 0 y 1.
 
 ## Compilar
 
