@@ -1,4 +1,21 @@
+# Archivos compilados
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+*.exe
+.vscode/
+
+# Directorios de compilación
 build/
 cmake-build*/
 
+# Modelos binarios generados durante el entrenamiento
 models/*.bin
+
+# Archivos de macOS
+.DS_Store
+
+# Mnist dataset
+data/mnist/

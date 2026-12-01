@@ -1,61 +1,35 @@
-#include "NeuralNetwork.hpp"
+#include "MnistDataset.hpp"
+
+#include <exception>
 #include <iostream>
 
 int main() {
-    NeuralNetwork network(3);
+    try {
+        MnistDataset train_dataset;
+        train_dataset.load(
+            "data/mnist/train/train-images-idx3-ubyte",
+            "data/mnist/train/train-labels-idx1-ubyte"
+        );
 
-    // Tres clases de salida; LINEAR en la última capa para producir logits.
-    network.add_layer(5, ActivationType::RELU);
-    network.add_layer(3, ActivationType::LINEAR);
+        MnistDataset test_dataset;
+        test_dataset.load(
+            "data/mnist/test/t10k-images-idx3-ubyte",
+            "data/mnist/test/t10k-labels-idx1-ubyte"
+        );
 
-    // Un ejemplo de entrenamiento y su clase correcta.
-    const Vector<double> input{0.2, 0.7, 0.4};
-    const std::size_t correct_index = 1;
+        // Mostramos información básica para comprobar la carga de ambos conjuntos.
+        std::cout << "Imagenes de entrenamiento: " << train_dataset.size() << '\n';
+        std::cout << "Imagenes de prueba: " << test_dataset.size() << '\n';
+        std::cout << "Dimensiones: " << train_dataset.rows() << 'x' << train_dataset.columns() << '\n';
 
-    const double learning_rate = 0.05;
-    const std::size_t epochs = 300;
-
-    // Medimos la pérdida antes de entrenar.
-    std::vector<LayerData> cache = network.forward_training(input);
-    Vector<double> logits = cache.back().a_;
-    std::cout << "Perdida inicial: "
-              << cross_entropy(logits, correct_index) << '\n';
-
-    // Ciclo de entrenamiento para este ejemplo.
-    for (std::size_t epoch = 0; epoch < epochs; ++epoch) {
-        cache = network.forward_training(input);
-        logits = cache.back().a_;
-
-        Vector<double> probabilities = softmax(logits);
-        Vector<double> output_delta =
-            gradient_delta(probabilities, correct_index);
-
-        std::vector<LayerGradients> gradients =
-            network.back_propagation(cache, output_delta);
-
-        network.update_parameters(gradients, learning_rate);
-
-        // Mostramos la pérdida actualizada cada 50 iteraciones.
-        if ((epoch + 1) % 50 == 0) {
-            cache = network.forward_training(input);
-            logits = cache.back().a_;
-
-            std::cout << "Iteracion " << epoch + 1
-                      << ", perdida: "
-                      << cross_entropy(logits, correct_index) << '\n';
-        }
+        const Vector<double> first_image = train_dataset.get_image(0);
+        std::cout << "Valores normalizados de la primera imagen: " << first_image.size() << '\n';
+        std::cout << "Etiqueta de la primera imagen: " << train_dataset.get_label(0) << '\n';
+        
+    } catch (const std::exception& error) {
+        std::cerr << "Error al leer MNIST: " << error.what() << '\n';
+        return 1;
     }
-
-    // Revisamos la pérdida y las probabilidades finales.
-    cache = network.forward_training(input);
-    logits = cache.back().a_;
-
-    Vector<double> probabilities = softmax(logits);
-
-    std::cout << "Perdida final: "
-              << cross_entropy(logits, correct_index) << '\n';
-    std::cout << "Probabilidades finales: "
-              << probabilities << '\n';
 
     return 0;
 }

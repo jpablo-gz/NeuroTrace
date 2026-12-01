@@ -15,41 +15,46 @@ El proyecto ya tiene una red neuronal densa básica:
 - Retropropagación para calcular gradientes en todas las capas.
 - Actualización de pesos y sesgos mediante descenso del gradiente.
 - `ModelStorage` para guardar y reconstruir la arquitectura, los pesos y los sesgos desde un archivo binario.
-- Un ejemplo en `main.cpp` que entrena la red con un solo dato.
+- `MnistDataset` para leer imágenes y etiquetas desde archivos IDX de MNIST.
+- `main.cpp` carga los conjuntos de entrenamiento y prueba y muestra información de una imagen.
 
 El ciclo básico de entrenamiento es: propagación hacia delante, cálculo de la pérdida y del gradiente de salida, retropropagación y actualización de parámetros. La última capa del ejemplo usa activación `LINEAR` para producir logits.
 
-El ejemplo actual sirve para practicar el ciclo con un dato. Todavía falta cargar un conjunto de imágenes de dígitos y entrenar con muchos ejemplos. El guardado y la carga están implementados en `ModelStorage`, pero aún no están conectados al flujo de `main.cpp`.
+La lectura de MNIST ya está conectada a `main.cpp`. Todavía falta conectar las imágenes y etiquetas al ciclo de entrenamiento, configurar la red con 784 entradas y diez salidas, y evaluar su precisión.
+
+## Leer MNIST
+
+Los archivos IDX descomprimidos están separados en `data/mnist/train/` y `data/mnist/test/`. `MnistDataset` recibe la ruta del archivo de imágenes y la del archivo de etiquetas:
+
+```cpp
+MnistDataset train_dataset;
+train_dataset.load(
+    "data/mnist/train/train-images-idx3-ubyte",
+    "data/mnist/train/train-labels-idx1-ubyte"
+);
+
+MnistDataset test_dataset;
+test_dataset.load(
+    "data/mnist/test/t10k-images-idx3-ubyte",
+    "data/mnist/test/t10k-labels-idx1-ubyte"
+);
+
+Vector<double> image = train_dataset.get_image(0);
+std::size_t label = train_dataset.get_label(0);
+```
+
+`get_image` devuelve los 784 píxeles aplanados por filas y normalizados entre 0 y 1. `get_label` devuelve el dígito correcto entre 0 y 9. El lector espera IDX sin compresión `.gz`.
 
 ## Guardar y cargar modelos
 
-Después del entrenamiento, guarda la red con `ModelStorage::save`. La carpeta `models` se crea automáticamente si no existe:
-
-```cpp
-#include "ModelStorage.hpp"
-
-ModelStorage::save(network, "models/neurotrace_model.bin");
-```
-
-Para predecir en una ejecución posterior, carga la red guardada y úsala para obtener los logits y sus probabilidades:
-
-```cpp
-NeuralNetwork loaded_network =
-    ModelStorage::load("models/neurotrace_model.bin");
-
-Vector<double> logits = loaded_network.forward_propagation(input);
-Vector<double> probabilities = softmax(logits);
-```
-
-El archivo binario guarda la arquitectura, las dimensiones, las funciones de activación, los pesos y los sesgos. Incluye una marca y una versión de formato para detectar archivos incompatibles o dañados. Las imágenes y etiquetas de entrenamiento no se guardan en este archivo.
+`ModelStorage` guarda la arquitectura, las dimensiones, las funciones de activación, los pesos y los sesgos en `models/neurotrace_model.bin`. La carpeta se crea automáticamente. Las imágenes y etiquetas de MNIST no se guardan dentro del archivo del modelo; los binarios generados en `models/` se ignoran en Git.
 
 ## Próximos pasos
 
-1. Conectar el guardado al final del entrenamiento y la carga al inicio de la predicción.
-2. Preparar y cargar imágenes etiquetadas de MNIST. Cada imagen de 28 × 28 píxeles se convertirá en 784 valores de gris normalizados entre 0 y 1.
-3. Entrenar con muchos ejemplos y medir la precisión con imágenes de prueba que no se usaron durante el entrenamiento.
-4. Crear la interfaz para dibujar un dígito y mostrar las probabilidades para los diez números.
-5. Comparar el tiempo de entrenamiento secuencial y con varios hilos, y documentar los resultados.
+1. Entrenar con los ejemplos y etiquetas de MNIST y medir la precisión con el conjunto de prueba.
+2. Conectar el guardado al final del entrenamiento y la carga antes de predecir.
+3. Crear la interfaz para dibujar un dígito y mostrar las probabilidades para los diez números.
+4. Comparar el tiempo de entrenamiento secuencial y con varios hilos, y documentar los resultados.
 
 La versión final usará diez salidas, una por cada dígito del 0 al 9. El tamaño de la capa oculta se determinará durante las pruebas.
 
