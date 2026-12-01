@@ -149,6 +149,32 @@ void NeuralNetwork::update_parameters(const std::vector<LayerGradients>& layers_
     }
 }
 
+double NeuralNetwork::train_epoch(const Vector<double>& input, std::size_t correct_index, const double& learning_rate) {
+    // Ejecutamos la propagación y guardamos los cachés necesarios para calcular los gradientes.
+    std::vector<LayerData> cache = forward_training(input);
+
+    // La salida de la última capa contiene los logits.
+    const Vector<double>& logits = cache.back().a_;
+
+    // Medimos la pérdida antes de modificar los parámetros.
+    const double loss = cross_entropy(logits, correct_index);
+
+    // Convertimos los logits en probabilidades.
+    Vector<double> probabilities = softmax(logits);
+
+    // Calculamos el gradiente inicial de la capa de salida.
+    Vector<double> output_delta = gradient_delta(probabilities, correct_index);
+
+    // Calculamos los gradientes de pesos y sesgos de todas las capas.
+    std::vector<LayerGradients> gradients = back_propagation(cache, output_delta);
+
+    // Aplicamos los gradientes para actualizar pesos y sesgos.
+    update_parameters(gradients, learning_rate);
+
+    // Devolvemos la pérdida calculada antes de la actualización.
+    return loss;
+}
+
 Vector<double> softmax(const Vector<double>& results){
     std::size_t size = results.size();
     // revisamos que el vactor no este vacio

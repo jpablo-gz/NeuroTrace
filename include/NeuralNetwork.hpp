@@ -36,6 +36,9 @@ public:
 
     // se recorren las capas y se reparametrizan todos los pesos y sesgos con los gradientes obtenidos
     void update_parameters(const std::vector<LayerGradients>& layers_gradients, const double& learning_rate);
+
+    // Entrena la red con un ejemplo y devuelve la pérdida previa a la actualización.
+    double train_epoch(const Vector<double>& input, std::size_t correct_index, const double& learning_rate);
 };
 
 // Convierte las puntuaciones de salida final en probabilidades.
