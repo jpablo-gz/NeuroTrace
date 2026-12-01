@@ -16,6 +16,7 @@ add_executable(NeuroTrace
     src/main.cpp
     src/DenseLayer.cpp
     src/NeuralNetwork.cpp
+    src/ModelStorage.cpp
 )
 
 target_include_directories(NeuroTrace PRIVATE ${PROJECT_SOURCE_DIR}/include)

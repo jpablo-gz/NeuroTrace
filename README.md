@@ -14,19 +14,44 @@ El proyecto ya tiene una red neuronal densa básica:
 - `softmax` para convertir logits en probabilidades y entropía cruzada estable para medir la pérdida.
 - Retropropagación para calcular gradientes en todas las capas.
 - Actualización de pesos y sesgos mediante descenso del gradiente.
+- `ModelStorage` para guardar y reconstruir la arquitectura, los pesos y los sesgos desde un archivo binario.
 - Un ejemplo en `main.cpp` que entrena la red con un solo dato.
 
 El ciclo básico de entrenamiento es: propagación hacia delante, cálculo de la pérdida y del gradiente de salida, retropropagación y actualización de parámetros. La última capa del ejemplo usa activación `LINEAR` para producir logits.
 
-El ejemplo actual sirve para practicar el ciclo con un dato. Todavía falta cargar un conjunto de imágenes de dígitos, entrenar con muchos ejemplos y crear la interfaz para dibujar y probar predicciones.
+El ejemplo actual sirve para practicar el ciclo con un dato. Todavía falta cargar un conjunto de imágenes de dígitos y entrenar con muchos ejemplos. El guardado y la carga están implementados en `ModelStorage`, pero aún no están conectados al flujo de `main.cpp`.
+
+## Guardar y cargar modelos
+
+Después del entrenamiento, guarda la red con `ModelStorage::save`. La carpeta `models` se crea automáticamente si no existe:
+
+```cpp
+#include "ModelStorage.hpp"
+
+ModelStorage::save(network, "models/neurotrace_model.bin");
+```
+
+Para predecir en una ejecución posterior, carga la red guardada y úsala para obtener los logits y sus probabilidades:
+
+```cpp
+NeuralNetwork loaded_network =
+    ModelStorage::load("models/neurotrace_model.bin");
+
+Vector<double> logits = loaded_network.forward_propagation(input);
+Vector<double> probabilities = softmax(logits);
+```
+
+El archivo binario guarda la arquitectura, las dimensiones, las funciones de activación, los pesos y los sesgos. Incluye una marca y una versión de formato para detectar archivos incompatibles o dañados. Las imágenes y etiquetas de entrenamiento no se guardan en este archivo.
 
 ## Próximos pasos
 
-1. Preparar y cargar datos de imágenes de dígitos para entrenar con muchos ejemplos.
-2. Evaluar las predicciones y ajustar la configuración de la red.
-3. Crear la interfaz para dibujar un dígito y mostrar la predicción.
+1. Conectar el guardado al final del entrenamiento y la carga al inicio de la predicción.
+2. Preparar y cargar imágenes etiquetadas de MNIST. Cada imagen de 28 × 28 píxeles se convertirá en 784 valores de gris normalizados entre 0 y 1.
+3. Entrenar con muchos ejemplos y medir la precisión con imágenes de prueba que no se usaron durante el entrenamiento.
+4. Crear la interfaz para dibujar un dígito y mostrar las probabilidades para los diez números.
+5. Comparar el tiempo de entrenamiento secuencial y con varios hilos, y documentar los resultados.
 
-Cada imagen de 28 × 28 píxeles se representará como un vector de 784 valores. Los niveles de gris se normalizarán entre 0 y 1.
+La versión final usará diez salidas, una por cada dígito del 0 al 9. El tamaño de la capa oculta se determinará durante las pruebas.
 
 ## Compilar
 

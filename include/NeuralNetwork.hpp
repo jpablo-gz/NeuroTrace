@@ -7,8 +7,13 @@
 #include <cstddef>
 #include <vector>
 
+// Clase amiga para almacenar y cargar modelo entrenado
+class ModelStorage;
+
 class NeuralNetwork {
 private:
+    friend class ModelStorage; // carga y almacen de modelos
+
     // Tamaño esperado de la entrada original de la red
     std::size_t input_size_;
     // Tamaño producido por la última capa agregada (salida = numero de neuronas)

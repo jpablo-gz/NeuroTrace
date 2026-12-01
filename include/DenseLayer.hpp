@@ -37,8 +37,13 @@ struct LayerBackData {
     Vector<double> input_gradient_;
 };
 
+// Clase amiga para almacenar y cargar modelo entrenado
+class ModelStorage;
+
 class DenseLayer {
 private:
+    friend class ModelStorage; // carga y almacen de modelos
+
     std::size_t input_size_; // tamaño de entrada de la red
     std::size_t neuronsCount_; // numero de neuronas contenidas
     Matrix<double> weights_; // pesos por entrada (neuronas x entradas)
