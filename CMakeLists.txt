@@ -18,6 +18,8 @@ add_executable(NeuroTrace
     src/NeuralNetwork.cpp
     src/ModelStorage.cpp
     src/MnistDataset.cpp
+    src/ImagePreprocessor.cpp
+    src/DrawingWindow.cpp
 )
 
 target_include_directories(NeuroTrace PRIVATE ${PROJECT_SOURCE_DIR}/include)

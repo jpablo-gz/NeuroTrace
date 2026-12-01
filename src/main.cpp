@@ -1,5 +1,6 @@
 #include "MnistDataset.hpp"
 #include "ModelStorage.hpp"
+#include "DrawingWindow.hpp"
 
 #include <cstddef>
 #include <exception>
@@ -13,10 +14,14 @@ constexpr const char* MODEL_PATH = "models/neurotrace_model.bin";
 // Crea una red nueva con la arquitectura usada por el proyecto.
 NeuralNetwork create_network() {
     // Se conserva la arquitectura usada actualmente por el proyecto.
-    NeuralNetwork network(28 * 28);
+
+    // Creacion de modelo -----------------------------------------------------------------------------------------------
+    NeuralNetwork network(784);
+    network.add_layer(128, ActivationType::RELU);
     network.add_layer(64, ActivationType::RELU);
-    network.add_layer(64, ActivationType::SIGMOID);
+    network.add_layer(32, ActivationType::TANH);
     network.add_layer(10, ActivationType::LINEAR);
+    // ------------------------------------------------------------------------------------------------------------------
 
     return network;
 }
@@ -38,9 +43,11 @@ void train_model(bool resume) {
         "data/mnist/train/train-labels-idx1-ubyte"
     );
 
+    // Variables de entrenamiento ---------------------------------------------------------------------------------------
     const double learning_rate = 0.05;
     const std::size_t epochs = 1;
-    const std::size_t progress_interval = 10000;
+    const std::size_t progress_interval = 5000;
+    // ------------------------------------------------------------------------------------------------------------------
 
     for (std::size_t epoch = 0; epoch < epochs; ++epoch) {
         double total_loss = 0.0;
@@ -55,14 +62,11 @@ void train_model(bool resume) {
             if ((i + 1) % progress_interval == 0) {
                 std::cout << "Epoca " << epoch + 1
                           << ", ejemplos " << i + 1 << '/' << train_dataset.size()
-                          << ", perdida media: "
-                          << total_loss / static_cast<double>(i + 1) << '\n';
+                          << ", perdida media: " << total_loss / static_cast<double>(i + 1) << '\n';
             }
         }
 
-        std::cout << "Perdida media de la epoca " << epoch + 1 << ": "
-                  << total_loss / static_cast<double>(train_dataset.size())
-                  << '\n';
+        std::cout << "Perdida media de la epoca " << epoch + 1 << ": " << total_loss / static_cast<double>(train_dataset.size()) << '\n';
     }
 
     ModelStorage::save(network, MODEL_PATH);
@@ -105,26 +109,27 @@ void evaluate_model() {
         }
 
         if ((i + 1) % 1000 == 0) {
-            std::cout << "Evaluadas " << i + 1 << '/' << test_dataset.size()
-                      << " imagenes.\n";
+            std::cout << "Evaluadas " << i + 1 << '/' << test_dataset.size() << " imagenes.\n";
         }
 
         // Mostramos algunas predicciones para inspección manual.
         if (i < 10) {
-            std::cout << "Imagen " << i
-                      << ": etiqueta " << correct_label
-                      << ", prediccion " << predicted_label << '\n';
+            std::cout << "Imagen " << i << ": etiqueta " << correct_label << ", prediccion " << predicted_label << '\n';
         }
     }
 
-    const double accuracy =
-        100.0 * static_cast<double>(correct_predictions) /
-        static_cast<double>(test_dataset.size());
-    const double average_loss =
-        total_loss / static_cast<double>(test_dataset.size());
+    const double accuracy = 100.0 * static_cast<double>(correct_predictions) / static_cast<double>(test_dataset.size());
+    const double average_loss = total_loss / static_cast<double>(test_dataset.size());
 
     std::cout << "Precision en prueba: " << accuracy << "%\n";
     std::cout << "Perdida media en prueba: " << average_loss << '\n';
+}
+
+// Abre el lienzo para predecir o entrenar con dibujos propios.
+void run_drawing_window(bool training_mode) {
+    NeuralNetwork network = ModelStorage::load(MODEL_PATH);
+    DrawingWindow drawing_window(network, training_mode, MODEL_PATH);
+    drawing_window.run();
 }
 
 } // namespace
@@ -140,8 +145,12 @@ int main(int argc, char* argv[]) {
             train_model(true);
         } else if (mode == "predict") {
             evaluate_model();
+        } else if (mode == "gui") {
+            run_drawing_window(false);
+        } else if (mode == "gui_train") {
+            run_drawing_window(true);
         } else {
-            std::cerr << "Uso: NeuroTrace [train|resume|predict]\n";
+            std::cerr << "Uso: NeuroTrace [train|resume|predict|gui|gui_train]\n";
             return 1;
         }
     } catch (const std::exception& error) {

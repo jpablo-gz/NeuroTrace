@@ -1,87 +1,63 @@
 # NeuroTrace
 
-NeuroTrace es un proyecto en C++ para reconocer dígitos escritos a mano con una red neuronal creada desde cero. La meta es que el usuario dibuje un número del 0 al 9 y vea la predicción.
+NeuroTrace es un programa en C++ que reconoce dígitos escritos a mano del 0 al 9. La red neuronal, el entrenamiento, la evaluación y el lienzo están implementados en el proyecto.
 
-## Estado actual
+## Red neuronal
 
-El proyecto ya tiene una red neuronal densa básica:
+La red es una perceptrón multicapa con capas densas. Recibe 784 píxeles de una imagen MNIST de 28x28 a forma de escalas de grises, entrega diez salidas, las cuales representan las puntuaciones de los dígitos del 0 al 9. `softmax` las convierte en probabilidades. El entrenamiento usa entropía cruzada, retropropagación y descenso del gradiente para actualizar pesos y sesgos.
 
-- `Vector<T>` para guardar listas de números.
-- `Matrix<T>` para guardar matrices y multiplicarlas por vectores.
-- `DenseLayer` para calcular una capa con pesos, sesgos y funciones de activación.
-- `NeuralNetwork` para conectar capas y propagar entradas por la red.
-- Cachés de entrenamiento con las entradas, las preactivaciones y las salidas de cada capa.
-- `softmax` para convertir logits en probabilidades y entropía cruzada estable para medir la pérdida.
-- Retropropagación para calcular gradientes en todas las capas.
-- Actualización de pesos y sesgos mediante descenso del gradiente.
-- `ModelStorage` para guardar y reconstruir la arquitectura, los pesos y los sesgos desde un archivo binario.
-- `MnistDataset` para leer imágenes y etiquetas desde archivos IDX de MNIST.
-- `main.cpp` entrena una red con 784 entradas, dos capas ocultas de 64 neuronas y diez salidas; también puede evaluar el modelo guardado con el conjunto de prueba.
+## Requisitos
 
-El ciclo básico de entrenamiento es: propagación hacia delante, cálculo de la pérdida y del gradiente de salida, retropropagación y actualización de parámetros. La última capa del ejemplo usa activación `LINEAR` para producir logits.
+- C++17
+- CMake 3.16 o posterior
+- SFML 3 con el componente Graphics
 
-La lectura de MNIST está conectada al entrenamiento y la evaluación. El modo `predict` carga el modelo guardado y mide su precisión en las imágenes de prueba. El modo `train` ejecuta dos épocas y guarda el modelo.
-
-## Leer MNIST
-
-Los archivos IDX descomprimidos están separados en `data/mnist/train/` y `data/mnist/test/`. `MnistDataset` recibe la ruta del archivo de imágenes y la del archivo de etiquetas:
-
-```cpp
-MnistDataset train_dataset;
-train_dataset.load(
-    "data/mnist/train/train-images-idx3-ubyte",
-    "data/mnist/train/train-labels-idx1-ubyte"
-);
-
-MnistDataset test_dataset;
-test_dataset.load(
-    "data/mnist/test/t10k-images-idx3-ubyte",
-    "data/mnist/test/t10k-labels-idx1-ubyte"
-);
-
-Vector<double> image = train_dataset.get_image(0);
-std::size_t label = train_dataset.get_label(0);
-```
-
-`get_image` devuelve los 784 píxeles aplanados por filas y normalizados entre 0 y 1. `get_label` devuelve el dígito correcto entre 0 y 9. El lector espera IDX sin compresión `.gz`.
-
-## Guardar y cargar modelos
-
-Desde la raíz del proyecto, ejecuta `train` para empezar con pesos nuevos:
-
-```sh
-./build/NeuroTrace train
-```
-
-Para continuar el entrenamiento desde el modelo existente, ejecuta `resume`:
-
-```sh
-./build/NeuroTrace resume
-```
-
-`resume` carga `models/neurotrace_model.bin`, entrena dos épocas adicionales y guarda los parámetros actualizados en el mismo archivo. Si el archivo no existe o es inválido, el programa muestra el error sin iniciar una red nueva.
-
-`ModelStorage` guarda la arquitectura, las dimensiones, las funciones de activación, los pesos y los sesgos. La carpeta de modelos se crea automáticamente. Para evaluar con el conjunto de prueba:
-
-```sh
-./build/NeuroTrace predict
-```
-
-Si no se indica un modo, el programa ejecuta `predict`. La evaluación muestra algunas predicciones, la precisión y la pérdida media. Las imágenes y etiquetas no se guardan dentro del modelo; los archivos binarios generados en `models/` se ignoran en Git.
-
-## Próximos pasos
-
-1. Mejorar y comparar configuraciones usando la precisión del conjunto de prueba.
-2. Conectar la predicción con el lienzo y mostrar las probabilidades para los diez números.
-3. Comparar el tiempo de entrenamiento secuencial y con varios hilos, y documentar los resultados.
-
-La versión final usará diez salidas, una por cada dígito del 0 al 9. El tamaño de la capa oculta se determinará durante las pruebas.
-
-## Compilar
-
-Se requiere CMake y SFML 3 Graphics. Desde la carpeta del proyecto:
+Compila desde la carpeta del proyecto:
 
 ```sh
 cmake -S . -B build
 cmake --build build
 ```
+
+## Modos del programa
+
+Ejecuta los comandos desde la carpeta del proyecto:
+
+| Comando | Función |
+| --- | --- |
+| `./build/NeuroTrace train` | Crea una red nueva, la entrena durante una época con MNIST y guarda el modelo. Sobrescribe el modelo guardado. |
+| `./build/NeuroTrace resume` | Carga el modelo guardado, entrena una época adicional con MNIST y guarda los cambios. |
+| `./build/NeuroTrace predict` | Evalúa el modelo guardado con el conjunto de prueba e informa precisión y pérdida media. |
+| `./build/NeuroTrace gui` | Abre el lienzo para dibujar un dígito y ver su predicción y las probabilidades de las diez clases. |
+| `./build/NeuroTrace gui_train` | Abre el lienzo para entrenar el modelo con dibujos propios y sus etiquetas. |
+
+Si no se indica un modo, el programa ejecuta `predict`.
+
+## Datos de MNIST
+
+El programa utiliza el dataset MNIST para entrenamiento y prueba:
+
+```text
+data/mnist/train/train-images-idx3-ubyte
+data/mnist/train/train-labels-idx1-ubyte
+data/mnist/test/t10k-images-idx3-ubyte
+data/mnist/test/t10k-labels-idx1-ubyte
+```
+
+`MnistDataset` lee las imágenes y sus etiquetas. Cada imagen se aplana por filas y se convierte en un vector de 784 valores entre 0 y 1.
+
+## Lienzo
+
+Los modos `gui` y `gui_train` cargan el modelo guardado. Dentro de la interfaz del programa, se dibuja con el botón izquierdo del mouse. En `gui`.
+
+El dibujo interno mide 112x112 píxeles. `ImagePreprocessor` promedia cada bloque de 4x4, invierte el contraste para que el trazo oscuro se convierta en valores altos y produce la entrada de 28x28 que espera la red. 
+
+En `gui`, la interfaz muestra la última predicción y la probabilidad de cada clase. **Limpiar** borra el dibujo y reinicia las probabilidades.
+
+En `gui_train`, selecciona la etiqueta correcta del 0 al 9 y pulsa **Entrenar ejemplo**. Cada pulsación actualiza los parámetros con un solo dibujo y guarda el modelo. Para agregar otro ejemplo, limpia el lienzo, dibuja de nuevo, selecciona su etiqueta y entrena.
+
+## Modelos
+
+El modelo se guarda en `models/neurotrace_model.bin`. El archivo contiene la arquitectura, las funciones de activación, los pesos y los sesgos. `ModelStorage` crea la carpeta `models/` al guardar si todavía no existe. 
+
+`train` empieza desde una red nueva. `resume`, `gui`, `gui_train` y `predict` requieren un modelo guardado previamente. Si el modelo no existe o no se puede leer, el programa muestra un error.
