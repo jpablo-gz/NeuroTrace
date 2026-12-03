@@ -1,12 +1,10 @@
 ![Banner de NeuroTrace](assets/neurotrace_banner.png)
 
-# NeuroTrace
-
-NeuroTrace es un programa en C++ que reconoce dígitos escritos a mano del 0 al 9. La red neuronal, el entrenamiento, la evaluación y el lienzo están implementados en el proyecto.
+NeuroTrace es un programa en C++ que reconoce dígitos escritos a mano del 0 al 9 mediante una red neuronal de estilo MLP (multi-layer-perceptron), el entrenamiento, la evaluación y el lienzo están implementados en el proyecto.
 
 ## Red neuronal
 
-La red es una perceptrón multicapa con capas densas. Recibe 784 píxeles de una imagen MNIST de 28x28 a forma de escalas de grises, entrega diez salidas, las cuales representan las puntuaciones de los dígitos del 0 al 9. `softmax` las convierte en probabilidades. El entrenamiento usa entropía cruzada, retropropagación y descenso del gradiente para actualizar pesos y sesgos.
+La red neuronal recibe 784 píxeles de una imagen (tamaño 28x28) MNIST o del lienzo de dibujo de la interfaz de usuario en forma de escalas de grises, entrega diez salidas, las cuales representan las puntuaciones de los dígitos del 0 al 9. `softmax` las convierte en probabilidades. El entrenamiento usa entropía cruzada, retropropagación y descenso del gradiente para actualizar pesos y sesgos.
 
 ## Requisitos
 
@@ -23,44 +21,45 @@ cmake --build build
 
 ## Modos del programa
 
-Ejecuta los comandos desde la carpeta del proyecto:
+Ejecuta los comandos desde la carpeta del proyecto, despues del nombre del ejecutable `./build/NeuroTrace`:
 
 | Comando | Función |
 | --- | --- |
-| `./build/NeuroTrace train` | Crea una red nueva, la entrena durante una época con MNIST y guarda el modelo. Sobrescribe el modelo guardado. |
-| `./build/NeuroTrace resume` | Carga el modelo guardado, entrena una época adicional con MNIST y guarda los cambios. |
-| `./build/NeuroTrace predict` | Evalúa el modelo guardado con el conjunto de prueba e informa precisión y pérdida media. |
-| `./build/NeuroTrace benchmark` | Mide el tiempo de predicción sobre el conjunto de prueba. |
-| `./build/NeuroTrace gui` | Abre el lienzo para dibujar un dígito y ver su predicción y las probabilidades de las diez clases. |
-| `./build/NeuroTrace gui_train` | Abre el lienzo para entrenar el modelo con dibujos propios y sus etiquetas. |
+| `train` | Crea una red nueva, la entrena durante una época con MNIST (60,000 imagenes) y guarda el modelo. Sobrescribe el modelo guardado. |
+| `resume` | Carga el modelo guardado, entrena una época adicional con MNIST y guarda los cambios. |
+| `predict` | Evalúa el modelo guardado con el conjunto de prueba e informa precisión y pérdida media. |
+| `benchmark` | Mide el tiempo de predicción sobre el conjunto de prueba. |
+| `gui` | Abre el lienzo para dibujar un dígito y ver su predicción y las probabilidades de las diez clases. |
+| `gui_train` | Abre el lienzo para entrenar el modelo con dibujos propios y sus etiquetas. |
 
 Si no se indica un modo, el programa ejecuta `predict`.
 
-Para ejecutar el benchmark desde la carpeta del proyecto:
-
-```sh
-cmake --build build
-./build/NeuroTrace benchmark
-```
-
-Se requiere un modelo guardado y los archivos de prueba de MNIST. El resultado también se agrega a `results/benchmark.csv`.
+Para el modo benchmark el resultado aparte de mostrarse en terminal, también se agrega a `results/benchmark.csv`.
 
 ## Datos de MNIST
 
 El programa utiliza el dataset MNIST para entrenamiento y prueba:
 
 ```text
+Entrenamiento:
 data/mnist/train/train-images-idx3-ubyte
 data/mnist/train/train-labels-idx1-ubyte
+
+Prueba:
 data/mnist/test/t10k-images-idx3-ubyte
 data/mnist/test/t10k-labels-idx1-ubyte
 ```
 
-`MnistDataset` lee las imágenes y sus etiquetas. Cada imagen se aplana por filas y se convierte en un vector de 784 valores entre 0 y 1.
+`MnistDataset` lee las imágenes y sus etiquetas. Cada imagen se aplana por filas y se convierte en un vector de 784 valores entre 0 y 1 que posteriormente sera usado por la red neuronal. 
 
 ## Lienzo
 
-<img src="assets/neurotrace_gui_predict.png" width="450" alt="Interfaz de predicción">
+
+<p align="center">
+  <img src="assets/neurotrace_gui_predict.png" width="450" alt="Interfaz de predicción">
+  <br>
+  Modo gui (interfaz de predicción)
+</p>
 
 Los modos `gui` y `gui_train` cargan el modelo guardado. Dentro de la interfaz del programa, se dibuja con el botón izquierdo del mouse. En `gui`.
 
@@ -70,7 +69,11 @@ En `gui`, la interfaz muestra la última predicción y la probabilidad de cada c
 
 En `gui_train`, selecciona la etiqueta correcta del 0 al 9 y pulsa **Entrenar ejemplo**. Cada pulsación actualiza los parámetros con un solo dibujo y guarda el modelo. Para agregar otro ejemplo, limpia el lienzo, dibuja de nuevo, selecciona su etiqueta y entrena.
 
-<img src="assets/neurotrace_gui_train.png" width="450" alt="Interfaz de entrenamiento">
+<p align="center">
+  <img src="assets/neurotrace_gui_train.png" width="450" alt="Interfaz de entrenamiento">
+  <br>
+  Modo gui_train (interfaz de entrenamiento personalizado)
+</p>
 
 ## Modelos
 
@@ -80,8 +83,8 @@ El modelo se guarda en `models/neurotrace_model.bin`. El archivo contiene la arq
 
 ---
 
-Ojala el modelo no se salga de control...
-
-<br>
-
-![Terminator](assets/terminator.gif)
+<p align="center">
+  <em>volveré… con mejor precisión.</em>
+  <br>
+  <img src="assets/terminator.gif" alt="Terminator">
+</p>
