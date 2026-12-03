@@ -198,8 +198,13 @@ void benchmark_model() {
 // Abre el lienzo para predecir o entrenar con dibujos propios.
 void run_drawing_window(bool training_mode) {
     NeuralNetwork network = ModelStorage::load(MODEL_PATH);
-    DrawingWindow drawing_window(network, training_mode, MODEL_PATH);
-    drawing_window.run();
+    if (training_mode) {
+        TrainingWindow drawing_window(network, MODEL_PATH);
+        drawing_window.run();
+    } else {
+        PredictionWindow drawing_window(network, MODEL_PATH);
+        drawing_window.run();
+    }
 }
 
 } // namespace
