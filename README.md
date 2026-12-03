@@ -60,7 +60,7 @@ data/mnist/test/t10k-labels-idx1-ubyte
 
 ## Lienzo
 
-![Interfaz de predicción](assets/neurotrace_gui_predict.png)
+<img src="assets/neurotrace_gui_predict.png" width="450" alt="Interfaz de predicción">
 
 Los modos `gui` y `gui_train` cargan el modelo guardado. Dentro de la interfaz del programa, se dibuja con el botón izquierdo del mouse. En `gui`.
 
@@ -70,7 +70,7 @@ En `gui`, la interfaz muestra la última predicción y la probabilidad de cada c
 
 En `gui_train`, selecciona la etiqueta correcta del 0 al 9 y pulsa **Entrenar ejemplo**. Cada pulsación actualiza los parámetros con un solo dibujo y guarda el modelo. Para agregar otro ejemplo, limpia el lienzo, dibuja de nuevo, selecciona su etiqueta y entrena.
 
-![Interfaz de entrenamiento](assets/neurotrace_gui_train.png)
+<img src="assets/neurotrace_gui_train.png" width="450" alt="Interfaz de entrenamiento">
 
 ## Modelos
 
@@ -81,4 +81,7 @@ El modelo se guarda en `models/neurotrace_model.bin`. El archivo contiene la arq
 ---
 
 Ojala el modelo no se salga de control...
+
+<br>
+
 ![Terminator](assets/terminator.gif)
