@@ -13,3 +13,6 @@ cmake-build*/
 
 # Archivos de macOS
 .DS_Store
+
+# carpeta de resultados
+results/

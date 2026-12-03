@@ -1,3 +1,5 @@
+![Banner de NeuroTrace](assets/neurotrace_banner.png)
+
 # NeuroTrace
 
 NeuroTrace es un programa en C++ que reconoce dígitos escritos a mano del 0 al 9. La red neuronal, el entrenamiento, la evaluación y el lienzo están implementados en el proyecto.
@@ -28,10 +30,20 @@ Ejecuta los comandos desde la carpeta del proyecto:
 | `./build/NeuroTrace train` | Crea una red nueva, la entrena durante una época con MNIST y guarda el modelo. Sobrescribe el modelo guardado. |
 | `./build/NeuroTrace resume` | Carga el modelo guardado, entrena una época adicional con MNIST y guarda los cambios. |
 | `./build/NeuroTrace predict` | Evalúa el modelo guardado con el conjunto de prueba e informa precisión y pérdida media. |
+| `./build/NeuroTrace benchmark` | Mide el tiempo de predicción sobre el conjunto de prueba. |
 | `./build/NeuroTrace gui` | Abre el lienzo para dibujar un dígito y ver su predicción y las probabilidades de las diez clases. |
 | `./build/NeuroTrace gui_train` | Abre el lienzo para entrenar el modelo con dibujos propios y sus etiquetas. |
 
 Si no se indica un modo, el programa ejecuta `predict`.
+
+Para ejecutar el benchmark desde la carpeta del proyecto:
+
+```sh
+cmake --build build
+./build/NeuroTrace benchmark
+```
+
+Se requiere un modelo guardado y los archivos de prueba de MNIST. El resultado también se agrega a `results/benchmark.csv`.
 
 ## Datos de MNIST
 
@@ -48,6 +60,8 @@ data/mnist/test/t10k-labels-idx1-ubyte
 
 ## Lienzo
 
+![Interfaz de predicción](assets/neurotrace_gui_predict.png)
+
 Los modos `gui` y `gui_train` cargan el modelo guardado. Dentro de la interfaz del programa, se dibuja con el botón izquierdo del mouse. En `gui`.
 
 El dibujo interno mide 112x112 píxeles. `ImagePreprocessor` promedia cada bloque de 4x4, invierte el contraste para que el trazo oscuro se convierta en valores altos y produce la entrada de 28x28 que espera la red. 
@@ -56,8 +70,15 @@ En `gui`, la interfaz muestra la última predicción y la probabilidad de cada c
 
 En `gui_train`, selecciona la etiqueta correcta del 0 al 9 y pulsa **Entrenar ejemplo**. Cada pulsación actualiza los parámetros con un solo dibujo y guarda el modelo. Para agregar otro ejemplo, limpia el lienzo, dibuja de nuevo, selecciona su etiqueta y entrena.
 
+![Interfaz de entrenamiento](assets/neurotrace_gui_train.png)
+
 ## Modelos
 
 El modelo se guarda en `models/neurotrace_model.bin`. El archivo contiene la arquitectura, las funciones de activación, los pesos y los sesgos. `ModelStorage` crea la carpeta `models/` al guardar si todavía no existe. 
 
 `train` empieza desde una red nueva. `resume`, `gui`, `gui_train` y `predict` requieren un modelo guardado previamente. Si el modelo no existe o no se puede leer, el programa muestra un error.
+
+---
+
+Ojala el modelo no se salga de control...
+![Terminator](assets/terminator.gif)
