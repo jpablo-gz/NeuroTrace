@@ -19,7 +19,6 @@ NeuralNetwork create_network() {
     NeuralNetwork network(784);
     network.add_layer(128, ActivationType::RELU);
     network.add_layer(64, ActivationType::RELU);
-    network.add_layer(32, ActivationType::TANH);
     network.add_layer(10, ActivationType::LINEAR);
     // ------------------------------------------------------------------------------------------------------------------
 
